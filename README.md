@@ -1,170 +1,186 @@
-# Hospital_DB
+# Hospital Database (MySQL/MariaDB)
 
-## 1. Περιγραφή του Έργου
-Το παρόν έργο αφορά τον σχεδιασμό και την υλοποίηση ενός ολοκληρωμένου συστήματος αποθήκευσης και διαχείρισης πληροφοριών για τη λειτουργία του Γενικού Νοσοκομείου «Υγειόπολης». Η βάση δεδομένων έχει σχεδιαστεί για να υποστηρίζει αποτελεσματικά τις καθημερινές επιχειρησιακές ανάγκες και τις ιατρικές διαδικασίες του νοσοκομείου, περιλαμβάνοντας:
+Relational database for a general hospital, built for the Databases course at NTUA ECE (team of 3).
 
-* **Διαχείριση Προσωπικού & Τμημάτων:** Καταγραφή στοιχείων για ιατρούς, νοσηλευτές και διοικητικό προσωπικό, καθώς και την οργάνωση των τμημάτων και των κλινών τους.
-* **Προγραμματισμός Εφημεριών:** Οργάνωση της 24ωρης λειτουργίας σε τρεις οκτάωρες βάρδιες, με αυτόματη επιβολή ορίων εργασίας, ελάχιστης σύνθεσης προσωπικού ανά βάρδια και υποχρεωτικών περιόδων ανάπαυσης.
-* **Διαδικασία Διαλογής (Triage):** Καταγραφή των συμπτωμάτων των ασθενών κατά την άφιξή τους στα Επείγοντα και ιεράρχηση της προτεραιότητάς τους με βάση το επίπεδο επείγοντος και τη σειρά άφιξης (FIFO).
-* **Ιστορικό Νοσηλειών & Κοστολόγηση:** Παρακολούθηση των εισαγωγών σε κλίνες, με διάγνωση βάσει του διεθνούς προτύπου ICD-10 και υπολογισμό του κόστους με το σύστημα των Κλειστών Ενοποιημένων Νοσηλίων (Κ.Ε.Ν.).
-* **Κλινικά Γεγονότα & Εξετάσεις:** Σύνδεση των νοσηλειών με εργαστηριακές εξετάσεις, καθώς και με διαγνωστικές, θεραπευτικές ή χειρουργικές πράξεις, διασφαλίζοντας την αποφυγή χρονικών επικαλύψεων (overlaps) σε αίθουσες και ιατρικό προσωπικό.
-* **Φαρμακευτική Αγωγή:** Συνταγογράφηση φαρμάκων σε πλήρη συμβατότητα με τη βάση δεδομένων του Ευρωπαϊκού Οργανισμού Φαρμάκων (EMA Article 57), με ενσωματωμένο αυτόματο έλεγχο αλλεργιών του ασθενούς.
-* **Αξιολόγηση Υπηρεσιών:** Δυνατότητα βαθμολόγησης της εμπειρίας νοσηλείας και της ποιότητας της ιατρικής/νοσηλευτικής φροντίδας από τους ασθενείς μέσω κλίμακας Likert μετά το εξιτήριό τους.
+- **27 tables:** staffing and departments, shifts, triage, admissions, ICD-10 diagnoses,
+  DRG-based billing, EMA-coded prescriptions, patient evaluations
+- **28 triggers and stored procedures** that enforce operational rules: shift composition
+  and rest periods, room and staff overlap checks, cyclic-supervision prevention, allergy checks
+- **15 reporting queries** with saved outputs, plus indexes tuned with `EXPLAIN ANALYZE`
+- Small Node.js/Express web UI over the database (`code/`)
 
-## 2. Περιεχόμενα Παραδοτέου
-Το παραδοτέο αρχείο μορφής `.zip` είναι οργανωμένο σε συγκεκριμένη δομή φακέλων, η οποία περιλαμβάνει όλα τα απαιτούμενα στοιχεία για την τεκμηρίωση και την αναπαραγωγή της βάσης δεδομένων:
+<!-- ER diagram: added in step 2 -->
 
-* **`README.md`**: Το παρόν αρχείο, το οποίο προσφέρει μια συνοπτική τεκμηρίωση, τις οδηγίες εγκατάστασης, τις σχεδιαστικές παραδοχές και την αναφορά των triggers του συστήματος.
-* **Φάκελος `diagrams/`**: Περιέχει τα απαραίτητα σχεδιαστικά διαγράμματα της βάσης:
-  * `diagrams/er.pdf`: Το εννοιολογικό Διάγραμμα Οντοτήτων - Συσχετίσεων (ER Diagram).
-  * `diagrams/relational.pdf`: Το λογικό Σχεσιακό Διάγραμμα (Relational Schema).
-* **Φάκελος `sql/`**: Περιλαμβάνει όλα τα scripts για τη δημιουργία, τη φόρτωση και τον έλεγχο της βάσης:
-  * `sql/install.sql`: SQL script για τη δημιουργία της βάσης, των πινάκων, των ξένων κλειδιών, των constraints, καθώς και των triggers/procedures.
-  * `sql/load.sql`: SQL script για τη μαζική εισαγωγή έγκυρων δοκιμαστικών δεδομένων.
-  * `sql/Qx.sql`: 15 ξεχωριστά αρχεία SQL (από `Q01.sql` έως `Q15.sql`) που περιέχουν τα ζητούμενα queries της εκφώνησης.
-  * `sql/Qx_out.txt`: 15 αντίστοιχα αρχεία κειμένου που περιλαμβάνουν τα αποτελέσματα (outputs) των ερωτημάτων όπως αυτά επιστρέφονται από το RDBMS.
-* **Φάκελος `docs/`**: Φάκελος που περιέχει την επίσημη αναφορά:
-  * `docs/report.pdf`: Έγγραφο που συνοψίζει τα βήματα της εργασίας, περιέχει screenshots εκτέλεσης και την αναλυτική σύ感ριση κόστους/χρόνου με χρήση EXPLAIN ANALYZE για τα ερωτήματα Q4 και Q6.
-* **Φάκελος `code/`** *(Ενδεχόμενα)*: Περιέχει τυχόν επιπλέον κώδικα ή scripts (π.χ. Python) που αναπτύχθηκαν για την αυτόματη παραγωγή των δεδομένων ή τη λειτουργία της εφαρμογής.
+📄 [Greek version of this README](READMEgreek.md)
 
-## 3. Παραδοχές Σχεδιασμού
-Κατά τον σχεδιασμό και την υλοποίηση του σχήματος της βάσης δεδομένων έγιναν οι ακόλουθες παραδοχές για την κάλυψη των λειτουργικών απαιτήσεων του συστήματος:
+## Run it
 
-| Κατηγορία / Οντότητα | Παραδοχή που έγινε στον σχεδιασμό | Σκεπτικό / Αιτιολόγηση & Υλοποίηση |
+```bash
+mysql -u root -p < sql/install.sql   # creates the Ergasiav8 database, tables, triggers
+mysql -u root -p < sql/load.sql      # loads sample data
+```
+
+## 1. Overview
+
+The database stores and manages the information needed to run a general hospital. It supports:
+
+* **Staff and departments:** doctors, nurses and administrative staff, and the departments and beds they work with.
+* **Shift scheduling:** 24-hour operation in three 8-hour shifts, with automatic limits on workload, minimum staff per shift and mandatory rest periods.
+* **Triage:** symptoms recorded on arrival at the emergency department, with patients prioritised by urgency level and arrival order (FIFO).
+* **Admissions and billing:** bed admissions with ICD-10 diagnoses and cost calculated with Diagnosis-Related Groups (DRG).
+* **Clinical events and tests:** lab tests and diagnostic, therapeutic or surgical procedures linked to each admission, with no time overlaps for rooms or medical staff.
+* **Medication:** prescriptions compatible with the European Medicines Agency database (EMA Article 57), with automatic checks against the patient's allergies.
+* **Service evaluation:** patients rate their stay and the quality of medical and nursing care on a Likert scale after discharge.
+
+## 2. Repository structure
+
+* **`diagrams/`**
+  * `er.pdf`: conceptual Entity–Relationship diagram
+  * `relational.pdf`: logical relational schema
+* **`sql/`**
+  * `install.sql`: creates the database, tables, foreign keys, constraints, triggers and stored procedures
+  * `load.sql`: loads valid sample data
+  * `Q1.sql` to `Q15.sql`: the 15 reporting queries
+  * `Q1_out.txt` to `Q15_out.txt`: the output of each query
+* **`docs/report.pdf`**: project report with execution screenshots and the `EXPLAIN ANALYZE` cost and time comparison for Q4 and Q6
+* **`code/`**: Node.js/Express web UI with EJS views over the database
+
+## 3. Design assumptions
+
+| Area | Assumption | Rationale and implementation |
 | :--- | :--- | :--- |
-| **Γενικά** | Το νοσοκομείο δεν βρίσκεται στην Ελλάδα. | Το σύστημα έχει σχεδιαστεί με βάση διεθνή πρότυπα, παρακάμπτοντας τοπικούς περιορισμούς του ελληνικού συστήματος υχείας. |
-| **Προσωπικό (Staff)** | Κάθε μέλος του προσωπικού εκτελεί το πολύ μία βάρδια τη φορά. | Αποκλείεται η ταυτόχρονη ανάθεση του ίδιου υπαλλήλου σε παράλληλες βάρδιες. |
-| **Τμήματα (Departments)** | Ενδέχεται να υπάρχουν τμήματα χωρίς καταχωρημένο ιατρό, διοικητικό (admin) ή νοσηλευτή (nurse). | Επιτρέπεται η δημιουργία νέων ή υποστηρικτικών τμημάτων προτού στελεχωθούν πλήρως. |
-| **Ασθενείς & Κλίνες** | Κάθε νοσηλευόμενος ασθενής κατέχει υποχρεωτικά μία κλίνη. | Διασφαλίζεται η ορθή αποτύπωση της πληρότητας των τμημάτων. |
-| **Αντιστοιχία Κλινικής - Τμήματος** | Η κλίνη μιας νοσηλείας πρέπει να ανήκει στο ίδιο τμήμα με αυτό της νοσηλείας. | Επιβάλλεται επιχειρηματικός κανόνας (trigger) ώστε να μην εισάγεται ασθενής σε κλίνη ξένου τμήματος. |
-| **Διαγνώσεις** | Ως διάγνωση εισαγωγής και εξόδου θεωρείται η κύρια διάγνωση του ασθενούς. | Απλοποίηση του ιστορικού με εστίαση στην πρωτεύουσα πάθηση ανά νοσηλεία, με χρήση κωδικών ICD-10. |
-| **Ιατρικές Πράξεις (Procedures)** | Υπάρχουν ιατρικές πράξεις που δεν απαιτούν χειρουργό. | Μόνο οι πράξεις κατηγορίας 'Surgery' απαιτούν υποχρεωτικά κύριο χειρουργό (`main_surgeon_AMKA`). Για διαγνωστικές ή θεραπευτικές πράξεις, το πεδίο δέχεται `NULL`. |
-| **Τύπος Αίθουσας (Room Type)** | Το `required_room_type` δεν παράγεται (is not derived) από την κατηγορία της πράξης. | Μια θεραπευτική πράξη (therapeutic procedure) μπορεί να απαιτεί χειρουργική αίθουσα (operating room) και να εκτελείται από γιατρό που δεν είναι χειρουργός. |
-| **Διάρκεια Πράξεων** | Η διάρκεια των ιατρικών πράξεων αποθηκεύεται σε λεπτά (minutes). | Ενιαία μονάδα μέτρησης για τον ακριβή έλεγχο χρονικών επικαλύψεων (overlaps) στις αίθουσες. |
-| **Φάρμακα & Ουσίες** | Κάθε φάρμακο περιέχει υποχρεωτικά δραστικές ουσίες. | Δεν υφίστανται φάρμακα χωρίς δραστική ουσία. Αντίθετα, μπορεί να υπάρχουν καταγεγραμμένες δραστικές ουσίες που δεν αντιστοιχούν σε κάποιο διαθέσιμο φάρμακο. |
-| **Ταυτοποίηση Φαρμάκων** | Τα φάρμακα δεν έχουν μοναδικό όνομα, αλλά αναγνωρίζονται από τον μοναδικό κωδικό τους (EMA code). | Συμβατότητα με το άρθρο 57 του Ευρωπαϊκού Οργανισμού Φαρμάκων, όπου διαφορετικά σκευάσματα μπορεί να μοιράζονται το ίδιο όνομα. |
-| **Synταγογράφηση** | Κάθε εγγραφή συνταγογράφησης (`Prescription`) αφορά αυστηρά ένα φάρμακο. | Για τη χορήγηση πολλαπλών φαρμάκων δημιουργούνται διακριτές εγγραφές με κοινό κωδικό νοσηλείας. |
-| **Αξιολόγηση Ιατρού** | Ο ασθενής αξιολογεί *μόνο* γιατρό που του έχει συνταγογραφήσει φάρμακο στη συγκεκριμένη νοσηλεία. | Ο κανόνας ελέγχεται σε επίπεδο βάσης με trigger, περιορίζοντας το δικαίωμα βαθμολόγησης στους θεραπεύοντες ιατρούς. |
-| **Διαγραφές Δεδομένων** | Εφαρμόζεται πολιτική διαδοχικής διαγραφής (`ON DELETE CASCADE`). | Αν διαγραφεί ένας ασθενής, διαγράφεται αυτόματα όλο το ιστορικό του. Αν διαγραφεί μια νοσηλεία, διαγράφονται όλες οι συνδεδεμένες συνταγογραφήσεις και τα κλινικά της γεγονότα. |
-| **Υπολογισμός Κόστους** | Αναλογική χρέωση: `extra_daily_charge = KEN.basic_cost / KEN.mean_length_of_stay`. | Το συνολικό κόστος προκύπτει ως: `total_cost = KEN.basic_cost + extra_charge + lab_tests_cost + procedures_cost`. |
-| **Κόστος για ΜΔΝ = 0** | Αν η Μέση Διάρκεια Νοσηλείας (ΜΔΝ) του ΚΕΝ είναι 0 μέρες: | Η πρώτη ημέρα περιλαμβάνεται στο βασικό κόστος (`basic_cost`). Κάθε επόμενη ημέρα παραμονής επιφέρει σταθερή πρόσθετη επιβάρυνση +100 ευρώ. |
+| **General** | The hospital is not in Greece. | The system follows international standards rather than local Greek health-system rules. |
+| **Staff** | Each staff member works at most one shift at a time. | The same employee cannot be assigned to parallel shifts. |
+| **Departments** | A department may have no doctor, admin or nurse recorded. | New or support departments can be created before they are fully staffed. |
+| **Patients and beds** | Every admitted patient occupies exactly one bed. | Department occupancy is recorded correctly. |
+| **Bed–department match** | The bed of an admission must belong to the same department as the admission. | Enforced by a trigger, so a patient cannot be placed in another department's bed. |
+| **Diagnoses** | The admission and discharge diagnosis is the patient's primary diagnosis. | Simplifies the history to one primary condition per admission, using ICD-10 codes. |
+| **Procedures** | Some procedures do not need a surgeon. | Only 'Surgery' procedures require a main surgeon (`main_surgeon_AMKA`); for diagnostic or therapeutic procedures the field accepts `NULL`. |
+| **Room type** | `required_room_type` is not derived from the procedure category. | A therapeutic procedure may need an operating room and be performed by a doctor who is not a surgeon. |
+| **Procedure duration** | Durations are stored in minutes. | One unit of measure for exact overlap checks in rooms. |
+| **Medications and substances** | Every medication has at least one active substance. | There are no medications without an active substance, but a substance may exist without a matching medication. |
+| **Medication identity** | Medications are identified by their unique EMA code, not by name. | Follows EMA Article 57, where different products can share a name. |
+| **Prescriptions** | Each `Prescription` row covers exactly one medication. | Several medications are recorded as separate rows with the same admission code. |
+| **Doctor evaluation** | A patient may rate *only* a doctor who prescribed them medication during that admission. | Enforced by a trigger, limiting ratings to the treating doctors. |
+| **Deletions** | `ON DELETE CASCADE` is used. | Deleting a patient removes their whole history; deleting an admission removes its prescriptions and clinical events. |
+| **Cost calculation** | Proportional charge: `extra_daily_charge = DRG.basic_cost / DRG.mean_length_of_stay`. | Total cost: `total_cost = DRG.basic_cost + extra_charge + lab_tests_cost + procedures_cost`. |
+| **Cost when mean stay = 0** | If the DRG mean length of stay is 0 days: | The first day is included in `basic_cost`; each additional day adds a fixed charge of 100 euros. |
 
-## 4. Υλοποίηση Περιορισμών (Business Rules)
-Η διασφάλιση της επιχειρηματικής λογικής, της ακεραιότητας των δεδομένων και των αυστηρών περιορισμών του νοσοκομείου επιβάλλεται αυτόματα σε επίπεδο RDBMS μέσω δηλωτικών περιορισμών (Constraints) και διαδικαστικού κώδικα (Triggers & Stored Procedures) που έχουν ενσωματωθεί στο αρχείο `install.sql`.
+## 4. Business rules
 
-### 4.1. Δηλωτικοί Περιορισμοί Ακεραιότητας (Schema Constraints)
-* **Ακεραιότητα Πεδίου Τιμών (Domain Integrity):** Επιβάλλεται με περιορισμούς `CHECK` στους καταλόγους και τις οντότητες:
-  * `chk_category`: Περιορίζει τις ιατρικές πράξεις στις κατηγορίες 'Surgery', 'Diagnostic', 'Therapeutic'.
-  * `chk_required_room_type` & `chk_room_type`: Διασφαλίζουν ότι οι αίθουσες και οι απαιτήσεις των πράξεων είναι αυστηρά 'Operating' ή 'Procedure'.
-  * `chk_staff_type` & `chk_nurse_rank`: Περιορίζουν τους ρόλους και τις βαθμίδες του προσωπικού.
-  * `chk_shift_type`: Επιτρέπει αποκλειστικά τις τρεις οκτάωρες βάρδιες ('Morning', 'Evening', 'Night').
-  * `chk_urgency`: Περιορίζει το επίπεδο επείγοντος της διαλογής (Triage) αυστηρά στο εύρος 1 έως 5.
-  * `chk_admission_eval_range` & `chk_doc_eval`: Επιβάλλουν την κλίμακα Likert (1 έως 5) για όλες τις παραμέτρους αξιολόγησης.
-* **Αναφορική Ακεραιότητα & Πολιτική Διαγραφών:** Όλες οι συσχετίσεις ελέγχονται από ξένα κλειδιά (`FOREIGN KEY`). Εφαρμόζεται η πολιτική `ON DELETE CASCADE` (π.χ. στους πίνακες `Doctor`, `Nurse`, `Admin`, `Triage`, `Patient_Allergy`), ώστε αν διαγραφεί ένας ασθενής ή ένα μέλος προσωπικού, να καθαρίζεται αυτόματα το ιστορικό του, αποτρέποντας ορφανές εγγραφές. Επίσης, αν διαγραφεί μια νοσηλεία, διαγράφονται αυτόματα οι συνδεδεμένες συνταγογραφήσεις (`Prescription`).
-* **Συσχέτιση Βαθμίδας - Επόπτη:** Στον πίνακα `Doctor`, ο περιορισμός `chk_supervisor_by_rank` επιβάλλει ότι οι ειδικευόμενοι (`Intern`) έχουν υποχρεωτικά επόπτη, οι Διευθυντές (`Director`) δεν έχουν ποτέ επόπτη, ενώ οι Επιμελητές (`Consultant_A`, `Consultant_B`) μπορούν επιλεκτικά να έχουν.
+Business logic, data integrity and the hospital's operating rules are enforced inside the RDBMS, through declarative constraints and procedural code (triggers and stored procedures) in `install.sql`.
 
-### 4.2. Εξειδικευμένοι Περιορισμοί μέσω Triggers & Procedures
-Οι πιο σύνθετοι επιχειρηματικοί κανόνες ελέγχονται δυναμικά πριν (`BEFORE`) ή μετά (`AFTER`) από κάθε λειτουργία `INSERT` ή `UPDATE`:
+### 4.1. Schema constraints
 
-#### Α. Διαχείριση Προσωπικού & Ιεραρχίας
-* **1. Αποφυγή Κυκλικής Εποπτείας Ιατρών:** Οι triggers `trg_doctor_no_cycle_insert` and `trg_doctor_no_cycle_update` ελέγχουν αναδρομικά μέσω `WHILE` loop την ιεραρχική αλυσίδα των `supervisor_AMKA`. Εμποδίζουν την καταχώρηση αν οριστεί ένας ιατρός ως επόπτης του εαυτού του ή αν δημιουργηθεί κυκλική σχέση (π.χ. ο Α επόπτης του Β και ο Β επόπτης του Α).
+* **Domain integrity** through `CHECK` constraints:
+  * `chk_category`: procedures are 'Surgery', 'Diagnostic' or 'Therapeutic'.
+  * `chk_required_room_type` and `chk_room_type`: rooms and procedure requirements are 'Operating' or 'Procedure'.
+  * `chk_staff_type` and `chk_nurse_rank`: limit staff roles and nurse ranks.
+  * `chk_shift_type`: only the three 8-hour shifts ('Morning', 'Evening', 'Night').
+  * `chk_urgency`: triage urgency from 1 to 5.
+  * `chk_admission_eval_range` and `chk_doc_eval`: Likert scale (1 to 5) for every evaluation field.
+* **Referential integrity and deletions:** every relationship uses a `FOREIGN KEY`. `ON DELETE CASCADE` (e.g. on `Doctor`, `Nurse`, `Admin`, `Triage`, `Patient_Allergy`) removes the history of a deleted patient or staff member, so no orphan rows remain. Deleting an admission also deletes its prescriptions.
+* **Rank and supervisor:** in `Doctor`, `chk_supervisor_by_rank` requires interns (`Intern`) to have a supervisor, forbids a supervisor for directors (`Director`), and makes it optional for consultants (`Consultant_A`, `Consultant_B`).
 
-#### Β. Οργάνωση Βαρδιών & Εφημεριών (Shift & Team Validation)
-* **2. Ελάχιστη Σύνθεση Βάρδιας:** Οι triggers `trg_shift_team_check_insert` και `trg_shift_team_check_update` ελέγχουν τα μέλη της ομάδας (`Team_Staff`) που ανατίθενται σε μια βάρδια (`Shift`). Απορρίπτουν την καταχώρηση αν η ομάδα δεν διαθέτει τουλάχιστον 3 ιατρούς, 6 νοσηλευτές και 2 διοικητικούς υπαλλήλους.
-* **3. Υποχρεωτική Εποπτεία Ειδικευομένων σε Βάρδια:** Μέσα στους ίδιους triggers σύνθεσης βάρδιας, ελέγχεται αν στην ομάδα υπάρχει ειδικευόμενος ιατρός (`rank = 'Intern'`). Αν ναι, επιβάλλεται η υποχρεωτική παρουσία τουλάχιστον ενός ανώτερου ιατρού βαθμίδας `Consultant_A` ή `Director`.
-* **4. Μέγιστες Βάρδιες ανά Μήνα:** Η κεντρική αποθηκευμένη διαδικασία `check_shift_limits` (που καλείται από triggers εισαγωγής και τροποποίησης βαρδιών) μετράει τις καταχωρημένες βάρδιες του προσωπικού για τον τρέχοντα μήνα και έτος. Επιβάλλει τα μέγιστα όρια: έως 15 βάρδιες για Ιατρούς, 20 για Νοσηλευτές και 25 για Διοικητικούς.
-* **5. Ελάχιστη Ανάπαυση 8 Ωρών:** Η διαδικασία `check_shift_limits` μετατρέπει τους τύπους βάρδιας σε ακριβή χρονικά διαστήματα (`TIMESTAMP`) και ελέγχει αν μεσολαβεί διάστημα τουλάχιστον 8 ωρών ανάπαυσης μεταξύ της νέας βάρδιας και οποιασδήποτε άλλης ήδη προγραμματισμένης βάρδιας για το ίδιο μέλος προσωπικού.
-* **6. Περιορισμός Συνεχόμενων Νυχτερινών Βαρδιών:** Αν η νέα βάρδια είναι τύπου 'Night', η `check_shift_limits` εξετάζει τις προηγούμενες και επόμενες ημερομηνίες, απαγορεύοντας σε οποιοδήποτε μέλος προσωπικού να εργαστεί σε περισσότερες από 3 συνεχόμενες νυχτερινές βάρδιες.
+### 4.2. Triggers and stored procedures
 
-#### Γ. Διαχείριση Νοσηλειών & Κλινών
-* **7. Απαγόρευση Νοσηλείας σε Μη Διαθέσιμη Κλίνη:** Οι triggers `trg_admission_bed_check_insert` και `trg_admission_bed_check_update` ελέγχουν τον πίνακα `Bed`. Αν η επιλεγμένη κλίνη έχει κατάσταση (`status`) 'Occupied' ή 'Maintenance', η εισαγωγή απορρίπτεται.
-* **8. Αυτόματη Αλλαγή Κατάστασης Κλινής:** Οι triggers `trg_admission_bed_status_insert` και `trg_admission_bed_status_update` αυτοματοποιούν τη ροή εργασίας: με την εισαγωγή νέας νοσηλείας η κλίνη γίνεται 'Occupied', ενώ με την καταχώρηση ημερομηνίας εξόδου (`date_out IS NOT NULL`) ή αλλαγής κλίνης, η προηγούμενη κλίνη αποδεσμεύεται αυτόματα και γίνεται 'Available'.
-* **9. Συμφωνία Κλινης και Τμήματος Νοσηλείας:** Οι triggers ελέγχου κλίνης (`trg_admission_bed_check`) διασταυρώνουν το `department_id` της νοσηλείας με το `department_id` στο οποίο ανήκει η κλίνη, εμποδίζοντας την εισαγωγή ασθενούς σε κλίνη που ανήκει σε ξένο τμήμα.
+The more complex rules are checked `BEFORE` or `AFTER` each `INSERT` or `UPDATE`.
 
-#### Δ. Οικονομική Διαχείριση (Κοστολόγηση)
-* **10. Υπολογισμός και Ενημέρωση Κόστους Νοσηλείας:** Η κοστολόγηση αυτοματοποιείται πλήρως μέσω του trigger `trg_admission_cost_insert` και της διαδικασίας `recalc_admission_total_cost`. Το συνολικό κόστος (`total_cost`) προκύπτει ως το άθροισμα: **Βασικό Κόστος ΚΕΝ** + **Πρόσθετη Χρέωση Ημερών** + **Κόστος Εργαστηριακών Εξετάσεων** + **Κόστος Ιατρικών Πράξεων**.
-  * *Αναλογική χρέωση υπέρβασης ΜΔΝ:* Αν οι ημέρες νοσηλείας υπερβούν τη Μέση Διάρκεια Νοσηλείας (`mean_length_of_stay`), επιβάλλεται αναλογική ημερήσια χρέωση ίση με το πηλίκο: `basic_cost / mean_length_of_stay`.
-  * *Διαχείριση ΜΔΝ = 0:* Αν η ΜΔΝ είναι 0, η πρώτη ημέρα καλύπτεται εξολοκλήρου από το βασικό κόστος (`basic_cost`), ενώ κάθε επόμενη ημέρα παραμονής επιβαρύνεται με σταθερή πρόσθετη χρέωση ύψους +100.00 νομισματικών μονάδων.
-  * *Δυναμικός Επανυπολογισμός:* Οποιοδήποτε `INSERT`, `UPDATE` ή `DELETE` στους πίνακες `Lab_Test` και `Clinical_Event` πυροδοτεί triggers (`trg_lab_test_cost_...` & `trg_clinical_event_cost_...`) που επανυπολογίζουν αυτόματα το τελικό κόστος της νοσηλείας.
+#### A. Staff and hierarchy
+* **1. No cyclic supervision:** `trg_doctor_no_cycle_insert` and `trg_doctor_no_cycle_update` walk the `supervisor_AMKA` chain with a `WHILE` loop. They reject a doctor supervising themselves or any cycle (e.g. A supervises B and B supervises A).
 
-#### Ε. Φαρμακευτική Αγωγή & Αλλεργίες
-* **11. Απαγόρευση Συνταγογράφησης σε Αλλεργική Ουσία:** Οι triggers `trg_prescription_allergy_insert` και `trg_prescription_allergy_update` ελέγχουν τον πίνακα `Medication_Substance` για το φάρμακο που πάει να συνταγογραφηθεί. Αν οποιαδήποτε από τις δραστικές του ουσίες (`substance_name`) ανιχνευθεί στον πίνακα `Patient_Allergy` για τον συγκεκριμένο ασθενή, η συνταγογράφηση ακυρώνεται με κατάλληλο μήνυμα σφάλματος.
+#### B. Shifts and teams
+* **2. Minimum shift composition:** `trg_shift_team_check_insert` and `trg_shift_team_check_update` check the team members (`Team_Staff`) assigned to a `Shift`, and reject it unless there are at least 3 doctors, 6 nurses and 2 admins.
+* **3. Interns must be supervised:** in the same triggers, if the team has an intern (`rank = 'Intern'`), at least one `Consultant_A` or `Director` must also be present.
+* **4. Maximum shifts per month:** the stored procedure `check_shift_limits` (called by the shift insert and update triggers) counts each staff member's shifts in the current month: at most 15 for doctors, 20 for nurses and 25 for admins.
+* **5. At least 8 hours of rest:** `check_shift_limits` turns shift types into exact `TIMESTAMP` intervals and requires at least 8 hours between the new shift and any other shift of the same person.
+* **6. Consecutive night shifts:** for a 'Night' shift, `check_shift_limits` looks at the surrounding dates and forbids more than 3 consecutive night shifts.
 
-#### ΣΤ. Ποιότητα & Αξιολογήσεις Ασθενών
-* **12. Αξιολόγηση Μόνο Μετά από Ολοκληρωμένη Νοσηλεία:** Οι triggers στους πίνακες `Admission_Eval` και `Doctor_Eval` διασφαλίζουν ότι ένας ασθενής μπορεί να υποβάλει αξιολόγηση Likert μόνο εάν η νοσηλεία του έχει ολοκληρωθεί, ελέγχοντας ότι η ημερομηνία εξόδου (`date_out`) στον πίνακα `Admission` δεν είναι `NULL`.
-* **13. Περιορισμός Αξιολόγησης Θεραπεύοντος Ιατρού:** Ο trigger `trg_doctor_eval_check_insert` επιβάλλει ότι ένας ασθενής έχει δικαίωμα να αξιολογήσει έναν γιατρό (`Doctor_Eval`) για τη συγκεκριμένη νοσηλεία, *μόνο* εάν ο γιατρός αυτός έχει εκδώσει τουλάχιστον μία συνταγή (`Prescription`) για τον ασθενή κατά τη διάρκεια της νοσηλείας αυτής.
+#### C. Admissions and beds
+* **7. No admission to an unavailable bed:** `trg_admission_bed_check_insert` and `trg_admission_bed_check_update` reject the admission if the bed's `status` is 'Occupied' or 'Maintenance'.
+* **8. Automatic bed status:** `trg_admission_bed_status_insert` and `trg_admission_bed_status_update` mark the bed 'Occupied' on admission, and free the previous bed ('Available') when a discharge date is set (`date_out IS NOT NULL`) or the bed changes.
+* **9. Bed and department match:** the bed check triggers (`trg_admission_bed_check`) compare the admission's `department_id` with the bed's, so a patient cannot be placed in another department's bed.
 
-#### Ζ. Χρονικοί Περιορισμοί & Επικαλύψεις Πράξεων (Overlaps)
-* **14. Όχι Overlap Πράξεων στον Ίδιο Χώρο:** Η διαδικασία `check_clinical_event_room_overlap` υπολογίζει τον χρόνο λήξης μιας ιατρικής πράξης προσθέτοντας τη διάρκεια (`duration` σε λεπτά) στον χρόνο έναρξης (`start_time`). Απαγορεύει την καταχώρηση στο `Clinical_Event` αν στον ίδιο χώρο (`room_id`) διεξάγεται άλλη πράξη την ίδια χρονική στιγμή.
-* **15. Όχι Overlap Συμμετοχής Ίδιου Ιατρού:** Η διαδικασία `check_doctor_clinical_event_overlap` εμποδίζει έναν ιατρό να συμμετέχει σε δύο επικαλυπτόμενα χρονικά γεγονότα. Ο έλεγχος προστατεύει τον ιατρό είτε συμμετέχει ως κύριος χειρουργός (`main_surgeon_AMKA`) είτε ως βοηθός στον πίνακα `Clinical_Event_Assistants` (ο έλεγχος επεκτείνεται και στους βοηθούς μέσω του trigger `trg_clinical_event_rules_update`).
-* **16. Συμβατότητα Τύπου Αίθουσας με Πράξη:** Η διαδικασία `check_clinical_event_basic_rules` διασταυρώνει τον τύπο της αίθουσας (`Room.type`) με την απαίτηση της πράξης (`Medical_Procedures_Catalog.required_room_type`), αποτρέποντας την εκτέλεση πράξεων σε μη συμβατούς χώρους.
-* **17. Υποχρεωτικός Κύριος Χειρουργός για Surgery:** Στην ίδια διαδικασία, ελέγχεται η κατηγορία της πράξης. Αν η κατηγορία είναι 'Surgery', το πεδίο `main_surgeon_AMKA` είναι υποχρεωτικό και δεν μπορεί να είναι `NULL`. Αντίθετα, για 'Diagnostic' ή 'Therapeutic' πράξεις επιτρέπεται η κενή τιμή, καθώς δεν απαιτείται χειρουργός.
+#### D. Billing
+* **10. Admission cost:** fully automated by `trg_admission_cost_insert` and the procedure `recalc_admission_total_cost`. `total_cost` = **DRG basic cost** + **extra days charge** + **lab tests cost** + **procedures cost**.
+  * *Stays longer than the mean:* each day beyond `mean_length_of_stay` is charged `basic_cost / mean_length_of_stay`.
+  * *Mean stay = 0:* the first day is covered by `basic_cost`, and each further day adds a fixed 100.00.
+  * *Recalculation:* any `INSERT`, `UPDATE` or `DELETE` on `Lab_Test` or `Clinical_Event` fires triggers (`trg_lab_test_cost_...`, `trg_clinical_event_cost_...`) that recalculate the admission's total cost.
 
-## 5. Ευρετήρια & Βελτιστοποίηση (Indexes)
-Για τη διασφάλιση της αποδοτικής εκτέλεσης των 15 αναλυτικών ερωτημάτων (Queries Q1-Q15) και την ελαχιστοποίηση των λειτουργιών πλήρους σάρωσης πινάκων (Full Table Scans), ορίστηκαν δευτερεύοντα ευρετήρια (Secondary Indexes) σε στρατηγικά πεδία φιλτραρίσματος (`WHERE`), ομαδοποίησης (`GROUP BY`) και σύνδεσης (`JOIN`).
+#### E. Medication and allergies
+* **11. No prescriptions the patient is allergic to:** `trg_prescription_allergy_insert` and `trg_prescription_allergy_update` look up the medication's active substances in `Medication_Substance`. If any `substance_name` appears in the patient's `Patient_Allergy` rows, the prescription is rejected with an error message.
 
-### 5.1. Ανάλυση Ευρετηρίων και Σύνδεση με τα Ζητούμενα Queries
+#### F. Patient evaluations
+* **12. Evaluation only after discharge:** triggers on `Admission_Eval` and `Doctor_Eval` allow a Likert evaluation only when the admission has ended (`date_out` in `Admission` is not `NULL`).
+* **13. Only the treating doctor can be rated:** `trg_doctor_eval_check_insert` allows a `Doctor_Eval` for an admission *only* if that doctor issued at least one `Prescription` for the patient during that admission.
+
+#### G. Time constraints and overlaps
+* **14. No overlapping procedures in the same room:** `check_clinical_event_room_overlap` computes each procedure's end time (`start_time` + `duration` in minutes) and rejects a `Clinical_Event` in the same `room_id` at an overlapping time.
+* **15. No overlapping events for the same doctor:** `check_doctor_clinical_event_overlap` stops a doctor from taking part in two overlapping events, whether as main surgeon (`main_surgeon_AMKA`) or as an assistant in `Clinical_Event_Assistants` (assistants are also checked through `trg_clinical_event_rules_update`).
+* **16. Room type matches the procedure:** `check_clinical_event_basic_rules` compares `Room.type` with `Medical_Procedures_Catalog.required_room_type`, so procedures are not run in an unsuitable room.
+* **17. Surgery needs a main surgeon:** in the same procedure, if the category is 'Surgery', `main_surgeon_AMKA` cannot be `NULL`; for 'Diagnostic' or 'Therapeutic' it may be empty.
+
+## 5. Indexes and optimisation
+
+To run the 15 queries (Q1–Q15) efficiently and avoid full table scans, secondary indexes were added on the columns used in `WHERE`, `GROUP BY` and `JOIN`.
+
+### 5.1. Indexes and the queries they serve
 
 * **`CREATE INDEX idx_staff_type_age ON Staff (staff_type, age);`**
-  * **Σκεπτικό / Χρησιμότητα:** Σύνθετο ευρετήριο (Composite Index). Επιταχύνει το φιλτράρισμα στον πίνακα `Staff` όταν αναζητούνται συγκεκριμένες υποκλάσεις προσωπικού με ηλικιακά κριτήρια.
-  * **Σχετικά Ερωτήματα:** Χρησιμοποιείται άμεσα στο **Q5** για τον ταχύτατο εντοπισμό των νέων ιατρών (ηλικία < 35 ετών).
+  * Composite index for filtering staff by type together with age.
+  * Used in **Q5** to find young doctors (under 35).
 
 * **`CREATE INDEX idx_specialty ON Doctor (specialty);`**
-  * **Σκεπτικό / Χρησιμότητα:** Επιτρέπει στο RDBMS να εκτελεί Index Lookup αντί για Full Table Scan όταν αναζητούνται ιατροί με βάση την ιατρική τους εξειδίκευση.
-  * **Σχετικά Ερωτήματα:** Χρησιμοποιείται στο **Q2** για την ανάκτηση των ιατρών μιας συγκεκριμένης ειδικότητας.
+  * Index lookup instead of a full table scan when searching doctors by specialty.
+  * Used in **Q2** to fetch the doctors of a given specialty.
 
 * **`CREATE INDEX idx_shift_date_dept_team ON Shift (date, department_id, team_id);`**
-  * **Σκεπτικό / Χρησιμότητα:** Σύνθετο ευρετήριο που καλύπτει τα βασικά πεδία αναζήτησης και συσχέτισης του πίνακα βαρδιών. Βελτιστοποιεί τις συνδέσεις με τα τμήματα και τις ομάδες εργασίας σε συγκεκριμένα χρονικά παράθυρα.
-  * **Σχετικά Ερωτήματα:** Κρίσιμο για το **Q8** (εύρεση προσωπικού χωρίς προγραμματισμένη εφημερία σε συγκεκριμένη ημερομηνία/τμήμα) και το **Q12** (ανάλυση απαιτούμενου προσωπικού ανά τμήμα/βάρδια για συγκεκριμένη εβδομάδα).
+  * Covers the main search and join columns of the shift table, for joins with departments and teams within a time window.
+  * Key for **Q8** (staff with no shift on a given date and department) and **Q12** (staff needed per department and shift for a given week).
 
 * **`CREATE INDEX idx_admission_patient_dept ON Admission (patient_AMKA, department_id);`**
-  * **Σκεπτικό / Χρησιμότητα:** Σύνθετο ευρετήριο που επιταχύνει τον εντοπισμό επαναλαμβανόμενων εισαγωγών του ίδιου ασθενούς στο ίδιο τμήμα του νοσοκομείου.
-  * **Σχετικά Ερωτήματα:** Βελτιστοποιεί την εκτέλεση του **Q3** (ασθενείς με περισσότερες από 3 νοσηλείες στο ίδιο τμήμα).
+  * Finds repeated admissions of the same patient to the same department.
+  * Speeds up **Q3** (patients with more than 3 admissions to the same department).
 
 * **`CREATE INDEX idx_admission_patient_dates ON Admission (patient_AMKA, date_in, date_out);`**
-  * **Σκεπτικό / Χρησιμότητα:** Σύνθετο ευρετήριο που διευκολύνει την ανάλυση χρονικών διαστημάτων νοσηλείας ανά ασθενή, επιτρέποντας γρήγορους υπολογισμούς διάρκειας παραμονής.
-  * **Σχετικά Ερωτήματα:** Χρησιμοποιείται στο **Q6** (ιστορικό νοσηλειών συγκεκριμένου ασθενούς) και στο **Q9** (εντοπισμός ασθενών που νοσηλεύτηκαν τον ίδιο αριθμό ημερών μέσα σε ένα έτος).
+  * Supports per-patient analysis of admission periods and fast length-of-stay calculations.
+  * Used in **Q6** (a patient's admission history) and **Q9** (patients with the same number of hospital days in a year).
 
 * **`CREATE INDEX idx_admission_diagnosis_date ON Admission (diagnosis_in_code, date_in);`**
-  * **Σκεπτικό / Χρησιμότητα:** Επιτρέπει τη γρήγορη ομαδοποίηση και σύγκριση των εισαγωγών ανά κατηγορία ασθένειας (ICD-10) σε βάθος χρόνου.
-  * **Σχετικά Ερωτήματα:** Υποστηρίζει αποδοτικά το **Q14** για τη σύγκριση του αριθμού εισαγωγών ανά κατηγορία ICD-10 σε δύο συνεχόμενα έτη.
+  * Fast grouping and comparison of admissions by ICD-10 category over time.
+  * Supports **Q14** (admissions per ICD-10 category across two consecutive years).
 
 * **`CREATE INDEX idx_doctor_eval_doctor_admission ON Doctor_Eval (doctor_AMKA, admission_code, medical_care_quality);`**
-  * **Σκεπτικό / Χρησιμότητα:** "Covering Index" για τις αξιολογήσεις των ιατρών. Επειδή περιέχει όλα τα απαραίτητα πεδία (αναγνωριστικό γιατρού, κωδικό νοσηλείας και τη βαθμολογία), το RDBMS μπορεί να υπολογίσει τους μέσους όρους αξιολόγησης διαβάζοντας αποκλειστικά το ευρετήριο, χωρίς να ανατρέξει στα δεδομένα του ίδιου του πίνακα (Index-Only Scan).
-  * **Σχετικά Ερωτήματα:** Σχεδιασμένο ειδικά για το **Q4**, το οποίο αποτελεί ζητούμενο ανάλυσης `EXPLAIN ANALYZE` στην αναφορά.
+  * Covering index for doctor evaluations: it holds every field needed (doctor, admission and score), so average ratings are computed from the index alone (index-only scan).
+  * Designed for **Q4**, which is analysed with `EXPLAIN ANALYZE` in the report.
 
 * **`CREATE INDEX idx_clinical_event_surgeon_time ON Clinical_Event (main_surgeon_AMKA, start_time);`**
-  * **Σκεπτικό / Χρησιμότητα:** Επιταχύνει την εύρεση και την καταμέτρηση των ιατρικών πράξεων/επεμβάσεων που εκτέλεσε ένας γιατρός ως κύριος χειρουργός, ταξινομημένων χρονικά.
-  * **Σχετικά Ερωτήματα:** Χρησιμοποιείται στα **Q2**, **Q5** και **Q11** για την καταμέτρηση ή το φιλτράρισμα των επεμβάσεων ανά χειρουργό στο τρέχον έτος.
+  * Finds and counts the procedures a doctor performed as main surgeon, ordered by time.
+  * Used in **Q2**, **Q5** and **Q11** to count or filter surgeries per surgeon in the current year.
 
 * **`CREATE INDEX idx_prescription_admission_med ON Prescription (admission_code, EMA_code);`**
-  * **Σκεπτικό / Χρησιμότητα:** Σύνθετο ευρετήριο που βελτιστοποιεί την αναζήτηση των φαρμάκων που χορηγήθηκαν ανά συγκεκριμένη νοσηλεία.
-  * **Σχετικά Ερωτήματα:** Υποστηρίζει το **Q10** για την εύρεση των top-3 ζευγών δραστικών ουσιών που συνταγογραφήθηκαν ταυτόχρονα κατά την ίδια νοσηλεία.
+  * Speeds up looking up the medications given in an admission.
+  * Supports **Q10** (top 3 pairs of active substances prescribed together in the same admission).
 
-* **`CREATE INDEX idx_patient_allergy_substance ON Patient_Allergy (substance_name, patient_AMKA);`** **`CREATE INDEX idx_medication_substance_substance ON Medication_Substance (substance_name, EMA_code);`**
-  * **Σκεπτικό / Χρησιμότητα:** Αυτά τα δύο ευρετήρια στοχεύουν στο κοινό πεδίο `substance_name` των πινάκων συσχέτισης $N:M$. Επιταχύνουν σημαντικά τις λειτουργίες `JOIN` όταν το σύστημα αναζητά ποιες δραστικές ουσίες συνδέονται με αλλεργίες ασθενών και ποια φάρμακα τις περιέχουν.
-  * **Σχετικά Ερωτήματα:** Συνεισφέρουν στην αποδοτική εκτέλεση του **Q7** (καταμέτρηση αλλεργικών ασθενών και φαρμάκων ανά δραστική ουσία).
+* **`CREATE INDEX idx_patient_allergy_substance ON Patient_Allergy (substance_name, patient_AMKA);`** and **`CREATE INDEX idx_medication_substance_substance ON Medication_Substance (substance_name, EMA_code);`**
+  * Both target the shared `substance_name` column of the N:M link tables, speeding up joins between patient allergies, substances and the medications that contain them.
+  * Help **Q7** (allergic patients and medications per active substance).
 
-### 5.2. Σημείωση για τα Πρωτεύοντα Κλειδιά (Primary Keys)
-Σημειώνεται ότι για πεδία που έχουν οριστεί ως `PRIMARY KEY` ή `UNIQUE` (όπως τα `AMKA`, `admission_code`, `prescription_id`, `EMA_code` κ.λπ.), το RDBMS δημιουργεί αυτόματα εσωτερικά ευρετήρια (Clustered ή Unique Indexes). Αυτά τα αυτόματα ευρετήρια βελτιστοποιούν άμεσα τις συνδέσεις `JOIN` που βασίζονται σε πρωτεύοντα κλειδιά, καθώς και τα ερωτήματα που αναζητούν συγκεκριμένο ιστορικό (όπως ο έλεγχος triage στο **Q15** ή το προφίλ ασθενούς στο **Q6**).
+### 5.2. Primary keys
 
-## 6. Δήλωση Χρήσης Εργαλείων Τεχνητής Νοημοσύνης (AI/LLM)
-Στο πλαίσιο της παρούσας εξαμηνιαίας εργασίας και σε πλήρη εναρμόνιση με τους κανόνες ακαδημαϊκής δεοντολογίας και ηθικής της Σχολής Ηλεκτρολόγων Μηχανικών και Μηχανικών Υπολογιστών του ΕΜΠ, δηλώνεται ρητά η χρήση του μεγάλου γλωσσικού μοντέλου (LLM) **Google Gemini**. 
+Columns declared `PRIMARY KEY` or `UNIQUE` (such as `AMKA`, `admission_code`, `prescription_id`, `EMA_code`) get indexes from the RDBMS automatically. These speed up joins on primary keys and lookups of a specific record, such as the triage check in **Q15** or the patient profile in **Q6**.
 
-Η ενσωμάτωση του εργαλείου στη διαδικασία εκπόνησης έγινε με υπευθυνότητα και περιορίστηκε αυστηρά σε υποστηρικτικό και συμβουλευτικό επίπεδο. Συγκεκριμένα, το εργαλείο αξιοποιήθηκε για:
+## 6. Use of AI tools
 
-* **Συντακτικό Έλεγχο και Αποσφαλμάτωση (Debugging):** Παροχή υποστήριξης κατά τον έλεγχο της συντακτικής ορθότητας της SQL (ANSI SQL standards) για περιβάλλον MariaDB, καθώς και για τον εντοπισμό λογικών σφαλμάτων σε σύνθετους triggers (όπως ο αναδρομικός έλεγχος της κυκλικής εποπτείας και ο υπολογισμός των χρονικών επικαλύψεων).
-* **Τεχνική Μορφοποίηση:** Βοήθεια στη δόμηση, την οργάνωση και τη μορφοποίηση του παρόντος αρχείου τεκμηρίωσης (`README.md`) σε κώδικα Markdown, με σκοπό τη διασφάλιση της βέλτιστης αναγνωσιμότητας και σαφήνειας των πληροφοριών.
+In line with the academic integrity rules of the NTUA School of ECE, we state that we used **Google Gemini** in a supporting role only:
 
-**Ρητή Διαβεβαίωση Αυθεντικότητας:**
-Υπογραμμίζεται ότι ο εννοιολογικός σχεδιασμός (Διάγραμμα E/R), η αρχιτεκτονική του σχεσιακού σχήματος (πίνακες, ξένα κλειδιά και constraints), η επιχειρηματική λογική των triggers, καθώς και η αυτόνομη συγγραφή και βελτιστοποίηση των 15 αναλυτικών ερωτημάτων (Queries Q1-Q15) αποτελούν αποκλειστικό προϊόν πνευματικής εργασίας, μελέτης και συνεργασίας των μελών της ομάδας μας.
+* **Syntax checks and debugging:** checking SQL syntax for MariaDB and finding logic errors in complex triggers (such as the recursive cyclic-supervision check and the overlap calculations).
+* **Formatting:** structuring and formatting this README in Markdown.
 
-## 7. Μέλη Ομάδας (Contributors)
+The ER design, the relational schema (tables, foreign keys and constraints), the trigger logic, and the writing and optimisation of the 15 queries (Q1–Q15) are the team's own work.
 
-| Ονοματεπώνυμο | Αριθμός Μητρώου (ΑΜ) |
-| :--- | :--- |
-| **Μιχαήλ Φραντζεσκάκης** | `03122147` |
-| **Παναγιώτης Ευταξιόπουλος** | `03122064` |
-| **Ιωάννης Τσιατσιάνης** | `03121812` |
+## 7. Team
 
----
+* **Michail Frantzeskakis**
+* **Panagiotis Eftaxiopoulos**
+* **Ioannis Tsiatsianis**
