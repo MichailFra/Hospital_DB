@@ -9,9 +9,15 @@ Relational database for a general hospital, built for the Databases course at NT
 - **15 reporting queries** with saved outputs, plus indexes tuned with `EXPLAIN ANALYZE`
 - Small Node.js/Express web UI over the database (`code/`)
 
+### ER diagram
+
 ![ER diagram](diagrams/er.png)
 
-*Relational schema: [diagrams/relational.png](diagrams/relational.png) · PDF versions in [`diagrams/`](diagrams/)*
+### Relational schema
+
+![Relational schema](diagrams/relational.png)
+
+*PDF versions in [`diagrams/`](diagrams/)*
 
 📄 [Greek version of this README](READMEgreek.md)
 
