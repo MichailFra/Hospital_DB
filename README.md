@@ -9,7 +9,9 @@ Relational database for a general hospital, built for the Databases course at NT
 - **15 reporting queries** with saved outputs, plus indexes tuned with `EXPLAIN ANALYZE`
 - Small Node.js/Express web UI over the database (`code/`)
 
-<!-- ER diagram: added in step 2 -->
+![ER diagram](diagrams/er.png)
+
+*Relational schema: [diagrams/relational.png](diagrams/relational.png) · PDF versions in [`diagrams/`](diagrams/)*
 
 📄 [Greek version of this README](READMEgreek.md)
 
@@ -35,8 +37,8 @@ The database stores and manages the information needed to run a general hospital
 ## 2. Repository structure
 
 * **`diagrams/`**
-  * `er.pdf`: conceptual Entity–Relationship diagram
-  * `relational.pdf`: logical relational schema
+  * `er.pdf` / `er.png`: conceptual Entity–Relationship diagram
+  * `relational.pdf` / `relational.png`: logical relational schema
 * **`sql/`**
   * `install.sql`: creates the database, tables, foreign keys, constraints, triggers and stored procedures
   * `load.sql`: loads valid sample data
