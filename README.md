@@ -28,6 +28,14 @@ mysql -u root -p < sql/install.sql   # creates the Ergasiav8 database, tables, t
 mysql -u root -p < sql/load.sql      # loads sample data
 ```
 
+Web UI (Node.js 18+):
+
+```bash
+cd code
+npm install
+DB_PASSWORD=yourpassword npm start   # http://localhost:3000
+```
+
 ## 1. Overview
 
 The database stores and manages the information needed to run a general hospital. It supports:
