@@ -1,0 +1,17 @@
+{
+  "name": "hospital-db-ui",
+  "version": "1.0.0",
+  "description": "Node.js/Express web UI for the Hospital Database",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "mysql2": "^3.11.0"
+  }
+}
